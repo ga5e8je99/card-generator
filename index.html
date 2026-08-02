@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>FXENGIN — Employee Card Generator</title>
+
+<!-- Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&family=Orbitron:wght@600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="app-shell">
+
+  <!-- ============ TOP BAR ============ -->
+  <header class="topbar">
+    <div class="brand">
+      <span class="brand-mark">FX</span>
+      <div class="brand-copy">
+        <h1>Employee Card Generator</h1>
+        <p>FXENGIN &middot; Identity Badge System</p>
+      </div>
+    </div>
+    <div class="topbar-hint">
+      <kbd>Ctrl</kbd><kbd>S</kbd><span>Export PNG</span>
+      <kbd>Ctrl</kbd><kbd>E</kbd><span>Export PDF</span>
+      <kbd>Ctrl</kbd><kbd>R</kbd><span>Reset</span>
+    </div>
+  </header>
+
+  <main class="workspace">
+
+    <!-- ============ LEFT: FORM PANEL ============ -->
+    <section class="panel form-panel glass" aria-label="Employee information form">
+      <h2 class="panel-title"><span class="dot"></span>Employee Information</h2>
+ 
+      <form id="cardForm" autocomplete="off">
+
+        <fieldset class="field-group">
+          <legend>Front of card</legend>
+
+          <label class="field">
+            <span class="field-label">Employee ID</span>
+            <input type="text" id="employeeId" name="employeeId" placeholder="FX_000"  data-face="front" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Employee Name</span>
+            <input type="text" id="employeeName" name="employeeName" placeholder="AYA ADEL FATHE" data-face="front" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Job Title</span>
+            <input type="text" id="jobTitle" name="jobTitle" placeholder="GRAPHIC DESIGNER"  data-face="front" />
+          </label>
+        </fieldset>
+
+        <fieldset class="field-group">
+          <legend>Back of card</legend>
+
+          <div class="field">
+            <span class="field-label">QR Code</span>
+            <p class="field-note">Auto-generated from Employee ID, or upload your own.</p>
+
+            <div class="qr-dropzone" id="qrDropzone" tabindex="0" data-face="back">
+              <input type="file" id="qrUpload" accept="image/*" hidden />
+              <div class="qr-dropzone-inner">
+                <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 16V4M12 4L7 9M12 4L17 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <span>Drop image or click to upload custom QR</span>
+              </div>
+            </div>
+            <button type="button" id="qrResetBtn" class="btn-text">Use auto-generated QR</button>
+          </div>
+        </fieldset>
+
+      </form>
+
+      <div class="panel-actions">
+        <h3 class="actions-title">Export</h3>
+        <div class="export-grid">
+          <button class="btn btn-glow" id="exportPng">PNG</button>
+          <button class="btn btn-glow" id="exportJpg">JPG</button>
+          <button class="btn btn-glow" id="exportSvg">SVG</button>
+          <button class="btn btn-glow" id="exportPdf">PDF</button>
+        </div>
+        <button class="btn btn-ghost" id="resetBtn">Reset all fields</button>
+      </div>
+    </section>
+
+    <!-- ============ RIGHT: LIVE PREVIEW ============ -->
+    <section class="panel preview-panel" aria-label="Live card preview">
+
+      <div class="flip-controls">
+        <button type="button" class="btn btn-toggle active" id="showFrontBtn">Show Front</button>
+        <button type="button" class="btn btn-toggle" id="showBackBtn">Show Back</button>
+      </div>
+
+      <div class="card-stage">
+        <div class="card" id="card">
+          <div class="card-inner" id="cardInner">
+
+            <!-- FRONT FACE -->
+            <div class="card-face card-front" id="cardFront">
+              <img class="card-bg" src="assets/images/front-card.png" alt="Employee card front" draggable="false" />
+              <div class="overlay">
+                <div class="overlay-field overlay-id" id="ov-id"></div>
+                <div class="overlay-field overlay-name" id="ov-name"></div>
+                <div class="overlay-field overlay-title" id="ov-title"></div>
+              </div>
+            </div>
+
+            <!-- BACK FACE -->
+            <div class="card-face card-back" id="cardBack">
+              <img class="card-bg" src="assets/images/back-card.png" alt="Employee card back" draggable="false" />
+              <div class="overlay">
+                <div class="overlay-qr" id="ov-qr">
+                  <canvas id="qrCanvas" width="240" height="240"></canvas>
+                  <img id="qrCustomImg" alt="Custom QR code" hidden />
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+
+      <p class="preview-hint">Focusing a front field shows the front. Focusing a back field flips to the back.</p>
+    </section>
+
+  </main>
+</div>
+
+<!-- Toast container -->
+<div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+<!-- Loading overlay -->
+<div class="loading-overlay" id="loadingOverlay" hidden>
+  <div class="spinner"></div>
+  <span id="loadingText">Preparing export…</span>
+</div>
+
+<!-- Third-party libraries (export + QR) -->
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+
+<script src="js/script.js"></script>
+</body>
+</html>

@@ -1,0 +1,733 @@
+/* =========================================================
+   FXENGIN — Employee Card Generator
+   Design tokens
+========================================================= */
+:root {
+  /* Palette — pulled from the supplied card artwork */
+  --bg-deep: #05070f;
+  --bg-panel: rgba(14, 22, 41, 0.55);
+  --bg-panel-solid: #0a1226;
+  --border-glass: rgba(96, 165, 255, 0.18);
+  --neon-blue: #3b8bff;
+  --neon-blue-soft: #7db4ff;
+  --neon-cyan: #4fd8ff;
+  --text-primary: #eaf2ff;
+  --text-muted: #7f93b8;
+  --text-dim: #4d5f80;
+  --danger: #ff5d7a;
+  --success: #38e6a5;
+
+  /* Type */
+  --font-display: "Orbitron", sans-serif;
+  --font-body: "Rajdhani", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+
+  /* Card intrinsic ratio, taken from the supplied PNG artwork (front face) */
+  --card-ratio-w: 1003;
+  --card-ratio-h: 1568;
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 8px;
+
+  --shadow-glow: 0 0 40px rgba(59, 139, 255, 0.18);
+}
+
+* {
+  box-sizing: border-box;
+  font-family: sans-serif;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100vh;
+  background: var(--bg-deep);
+  color: var(--text-primary);
+  font-family: var(--font-body);
+}
+
+body {
+  background:
+    radial-gradient(
+      1200px 700px at 15% -10%,
+      rgba(59, 139, 255, 0.14),
+      transparent 60%
+    ),
+    radial-gradient(
+      900px 600px at 100% 10%,
+      rgba(79, 216, 255, 0.1),
+      transparent 55%
+    ),
+    linear-gradient(180deg, #05070f 0%, #060a16 100%);
+}
+
+::selection {
+  background: var(--neon-blue);
+  color: #06101f;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(59, 139, 255, 0.35);
+  border-radius: 10px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(59, 139, 255, 0.55);
+}
+
+/* =========================================================
+   Layout shell
+========================================================= */
+.app-shell {
+  max-width: 1360px;
+  margin: 0 auto;
+  padding: 28px 28px 60px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 28px;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand-mark {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 12px;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: 15px;
+  letter-spacing: 0.5px;
+  color: #06101f;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+  box-shadow: 0 0 24px rgba(59, 139, 255, 0.55);
+}
+
+.brand-copy h1 {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  color: var(--text-primary);
+}
+
+.brand-copy p {
+  margin: 2px 0 0;
+  font-size: 12.5px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.topbar-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.topbar-hint span {
+  margin-right: 14px;
+}
+.topbar-hint span:last-child {
+  margin-right: 0;
+}
+kbd {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 3px 6px;
+  border-radius: 6px;
+  border: 1px solid var(--border-glass);
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--neon-blue-soft);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(320px, 420px) 1fr;
+  gap: 24px;
+  align-items: start;
+}
+
+@media (max-width: 940px) {
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* =========================================================
+   Glassmorphism panel
+========================================================= */
+.glass {
+  background: var(--bg-panel);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-lg);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  backdrop-filter: blur(18px) saturate(140%);
+  box-shadow:
+    var(--shadow-glow),
+    inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.panel {
+  padding: 24px;
+}
+
+.panel-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  font-family: var(--font-display);
+  font-size: 13px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-primary);
+}
+.panel-title .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+  box-shadow:
+    0 0 10px var(--neon-cyan),
+    0 0 20px var(--neon-cyan);
+}
+
+/* =========================================================
+   Form
+========================================================= */
+.field-group {
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-md);
+  padding: 16px 16px 6px;
+  margin: 0 0 18px;
+}
+.field-group legend {
+  padding: 0 8px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--neon-blue-soft);
+}
+
+.field {
+  display: block;
+  margin-bottom: 14px;
+}
+.field-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.4px;
+  color: var(--text-muted);
+}
+.field-note {
+  margin: -2px 0 10px;
+  font-size: 12px;
+  color: var(--text-dim);
+}
+
+input[type="text"],
+input[type="date"] {
+  width: 100%;
+  padding: 11px 14px;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.3px;
+  color: var(--text-primary);
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    background 0.2s ease;
+}
+input[type="text"]::placeholder {
+  color: var(--text-dim);
+}
+input[type="date"] {
+  color-scheme: dark;
+}
+
+input[type="text"]:hover,
+input[type="date"]:hover {
+  border-color: rgba(96, 165, 255, 0.35);
+}
+
+input[type="text"]:focus,
+input[type="date"]:focus {
+  border-color: var(--neon-blue);
+  background: rgba(59, 139, 255, 0.06);
+  box-shadow:
+    0 0 0 3px rgba(59, 139, 255, 0.15),
+    0 0 18px rgba(59, 139, 255, 0.25);
+}
+
+/* QR dropzone */
+.qr-dropzone {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 18px 12px;
+  border: 1.5px dashed var(--border-glass);
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.02);
+  cursor: pointer;
+  transition:
+    border-color 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
+}
+.qr-dropzone:hover,
+.qr-dropzone:focus-visible,
+.qr-dropzone.dragover {
+  border-color: var(--neon-blue);
+  background: rgba(59, 139, 255, 0.07);
+  box-shadow: 0 0 18px rgba(59, 139, 255, 0.2);
+  outline: none;
+}
+.qr-dropzone-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  font-size: 12.5px;
+}
+.qr-dropzone-inner svg {
+  color: var(--neon-blue-soft);
+}
+
+.btn-text {
+  margin-top: 8px;
+  background: none;
+  border: none;
+  color: var(--neon-blue-soft);
+  font-family: var(--font-body);
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  padding: 0;
+}
+.btn-text:hover {
+  color: var(--neon-cyan);
+}
+
+/* =========================================================
+   Buttons
+========================================================= */
+.panel-actions {
+  margin-top: 4px;
+}
+.actions-title {
+  margin: 0 0 12px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.export-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.btn {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: 13.5px;
+  letter-spacing: 0.6px;
+  padding: 12px 16px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--border-glass);
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.2s ease,
+    border-color 0.2s ease,
+    background 0.2s ease;
+}
+.btn:active {
+  transform: translateY(1px) scale(0.99);
+}
+
+.btn-glow {
+  color: #06101f;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+  box-shadow: 0 0 0 rgba(59, 139, 255, 0);
+}
+.btn-glow:hover {
+  box-shadow:
+    0 0 24px rgba(59, 139, 255, 0.55),
+    0 0 4px rgba(79, 216, 255, 0.6);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  width: 100%;
+  background: transparent;
+  color: var(--text-muted);
+}
+.btn-ghost:hover {
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-toggle {
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--text-muted);
+}
+.btn-toggle.active {
+  color: #06101f;
+  background: linear-gradient(135deg, var(--neon-cyan), var(--neon-blue));
+  box-shadow: 0 0 18px rgba(59, 139, 255, 0.45);
+  border-color: transparent;
+}
+
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+  box-shadow: none;
+}
+
+/* =========================================================
+   Preview panel
+========================================================= */
+.preview-panel {
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: sticky;
+  top: 24px;
+}
+
+.flip-controls {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+}
+
+.card-stage {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  padding: 10px 0 6px;
+}
+
+/* =========================================================
+   3D flip card
+========================================================= */
+.card {
+  width: min(360px, 82vw);
+  aspect-ratio: var(--card-ratio-w) / var(--card-ratio-h);
+  transition: aspect-ratio 0.8s ease-in-out;
+  perspective: 1800px;
+  container-type: inline-size;
+  container-name: card;
+  /* filter lives here (not on .card-inner) — a filter on the element
+     that establishes the preserve-3d context forces browsers to
+     flatten its 3D children, which is what was producing the
+     mirrored/garbled back face. */
+  filter: drop-shadow(0 25px 45px rgba(0, 0, 0, 0.55))
+    drop-shadow(0 0 30px rgba(59, 139, 255, 0.12));
+}
+
+.card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 0.8s ease-in-out;
+  border-radius: 6.5%/4.2%;
+}
+
+.card.show-back .card-inner {
+  transform: rotateY(180deg);
+}
+
+.card-face {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+
+  border-radius: 6.5%/4.2%;
+  overflow: hidden;
+}
+
+.card-front {
+  transform: rotateY(0deg);
+}
+.card-back {
+  transform: rotateY(180deg);
+}
+
+.card-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  -webkit-user-select: none;
+  user-select: none;
+  pointer-events: none;
+}
+
+.overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---- Front overlay fields ----
+   Positions were measured directly from the supplied artwork
+   (pixel row analysis of the front/back PNGs) so overlay text
+   sits exactly on top of the original placeholder text at any
+   card size — font-size uses cqw (% of card width) so it scales
+   perfectly with the responsive card, and top/left use % of the
+   card box so vertical position tracks the fixed aspect ratio. */
+.overlay-field {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  transform: translate(-50%, -50%);
+  width: 92%;
+  text-align: center;
+  font-family: var(--font-body);
+  color: white;
+  /* text-shadow:
+    0 0 6px rgba(125,180,255,0.9),
+    0 0 16px rgba(59,139,255,0.75),
+    0 0 30px rgba(59,139,255,0.45); */
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+.overlay-id {
+  top: 67.2%;
+  font-weight: 600;
+  font-size: 5.8cqw;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+.overlay-name {
+  top: 76.3%;
+  font-weight: 600;
+  font-size: 5.2cqw;
+  /* line-height: 167px !important; */
+  letter-spacing: 0.02em;
+  color: #ffffff;
+  font-family: sans-serif;
+}
+
+.overlay-title {
+  top: 81.7%;
+  font-weight: 600;
+  font-size: 6cqw;
+  letter-spacing: 0.08em;
+  color: #ffffff;
+}
+
+/* ---- Back overlay field ----
+   Position re-measured directly from card-back.jpg via row/column
+   pixel-variance analysis (locating the actual QR box in the
+   artwork), since the original estimate was off by several percent. */
+
+.overlay-qr {
+  position: absolute;
+    top: 74.8%;
+    left: 15%;
+    width: 18.9%;
+    aspect-ratio: 1 / 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: #ffffff;
+
+  /* border-radius: 2px;*/
+}
+.overlay-qr canvas,
+.overlay-qr img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+
+.preview-hint {
+  margin: 18px 0 0;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  text-align: center;
+  max-width: 320px;
+}
+
+/* =========================================================
+   Toasts
+========================================================= */
+.toast-stack {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  z-index: 999;
+}
+
+.toast {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  min-width: 220px;
+  max-width: 340px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+  background: var(--bg-panel-solid);
+  border: 1px solid var(--border-glass);
+  border-radius: var(--radius-sm);
+  box-shadow:
+    0 12px 30px rgba(0, 0, 0, 0.45),
+    0 0 18px rgba(59, 139, 255, 0.15);
+  animation: toast-in 0.25s ease;
+}
+.toast.success {
+  border-color: rgba(56, 230, 165, 0.4);
+}
+.toast.error {
+  border-color: rgba(255, 93, 122, 0.4);
+}
+.toast .toast-icon {
+  flex: none;
+}
+.toast.success .toast-icon {
+  color: var(--success);
+}
+.toast.error .toast-icon {
+  color: var(--danger);
+}
+.toast.info .toast-icon {
+  color: var(--neon-cyan);
+}
+
+.toast.leaving {
+  animation: toast-out 0.25s ease forwards;
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes toast-out {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+}
+
+/* =========================================================
+   Loading overlay
+========================================================= */
+.loading-overlay[hidden] {
+  display: none;
+}
+
+.loading-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  background: rgba(5, 7, 15, 0.72);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  z-index: 1000;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  color: var(--neon-blue-soft);
+  letter-spacing: 0.5px;
+}
+
+.spinner {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  border: 3px solid rgba(59, 139, 255, 0.2);
+  border-top-color: var(--neon-cyan);
+  animation: spin 0.85s linear infinite;
+  box-shadow: 0 0 20px rgba(59, 139, 255, 0.35);
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Respect reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .card-inner {
+    transition: none;
+  }
+  .spinner {
+    animation-duration: 2s;
+  }
+  .toast {
+    animation: none;
+  }
+}
