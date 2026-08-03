@@ -563,7 +563,7 @@ input[type="date"]:focus {
 .overlay-title {
   top: 81.7%;
   font-weight: 600;
-  font-size: 6cqw;
+  font-size: 4cqw;
   letter-spacing: 0.08em;
   color: #ffffff;
 }
